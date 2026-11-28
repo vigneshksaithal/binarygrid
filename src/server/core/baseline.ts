@@ -15,6 +15,7 @@ import {
   listDates,
   type MetricFields,
   newSolversByWeek,
+  NO_RECORDS_MESSAGE,
   parsePostSlot,
   parseSolvesByHour,
   pendingCohortFields,
@@ -33,10 +34,12 @@ import {
   type WeeklySolvers,
   weekStartOf,
 } from '../../shared/baseline'
+import { describeEntrypoints } from '../../shared/entrypoint'
 import { DAILY_DIFFICULTIES } from '../../shared/growth'
 import { SIZE } from '../../shared/rules'
 import { formatSlotShopReadout, slotWindowDates } from '../../shared/slot-shop-readout'
 import type { Difficulty } from '../../shared/types/puzzle'
+import { readEntrypointSummary } from '../lib/entrypoint'
 import { ANALYTICS_TTL_SECONDS, GROWTH_EVENT_NAMES, type GrowthEventName } from '../lib/growth'
 import { leaderboardKey } from '../routes/utils'
 import { getClueTarget } from './generator'
@@ -430,6 +433,11 @@ export const readSlotShopReadout = async (now: Date = new Date()): Promise<strin
   const postsThrough = (await redis.hGetAll(BASELINE_STATE_KEY))[POSTS_THROUGH_FIELD]
   const slotDates = postsThrough === undefined ? [] : slotWindowDates(postsThrough)
   const dates = [...new Set([...slotDates, ...baselineWindow(now).dates])]
-  const daily = await readRecords(dates, dailyMetricsKey)
-  return formatSlotShopReadout({ daily, postsThrough })
+  const [daily, surfaces] = await Promise.all([
+    readRecords(dates, dailyMetricsKey),
+    readEntrypointSummary(toISODate(now)),
+  ])
+  const slotsAndOpeners = formatSlotShopReadout({ daily, postsThrough })
+  if (slotsAndOpeners === NO_RECORDS_MESSAGE && surfaces.total === 0) return slotsAndOpeners
+  return `${slotsAndOpeners} · ${describeEntrypoints(surfaces)}`
 }

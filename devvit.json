@@ -44,7 +44,7 @@
       },
       {
         "label": "Show Post Slot and Shop Numbers",
-        "description": "Median solvers per post by slot (8 weeks), daily shop and app openers",
+        "description": "Median solvers per post by slot (8 weeks), daily shop and app openers, opens by surface (7 days)",
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/slot-shop-readout"

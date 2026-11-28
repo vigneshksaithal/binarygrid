@@ -237,7 +237,7 @@ describe('post slot and shop readout endpoint', () => {
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({
       showToast: {
-        text: 'Median solvers/post to 2026-10-13: Morning too few posts (1), Evening too few posts (0) · Openers/day: shop 2, app 10 (1 day)',
+        text: 'Median solvers/post to 2026-10-13: Morning too few posts (1), Evening too few posts (0) · Openers/day: shop 2, app 10 (1 day) · Opens by surface: none recorded yet',
         appearance: 'neutral',
       },
     })

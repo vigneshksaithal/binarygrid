@@ -461,6 +461,18 @@ describe('readBaselineReadout', () => {
     )
   })
 
+  it('adds opens by surface from the 7 complete days before today', async () => {
+    // NOW is 2026-10-22, so the week is 2026-10-15..2026-10-21.
+    await redis.hSet('daily:2026-10-15:entrypoint:app_open', { feed: '3', subreddit: '1' })
+    await redis.hSet('daily:2026-10-21:entrypoint:app_open', { feed: '3', unknown: '1' })
+    await redis.hSet('daily:2026-10-14:entrypoint:app_open', { feed: '900' })
+    await redis.hSet('daily:2026-10-22:entrypoint:app_open', { feed: '900' })
+
+    expect(await readSlotShopReadout(NOW)).toBe(
+      'No baseline records yet. The nightly job runs at 00:30 UTC. · Opens by surface (7 days, 8 opens): feed 75%, subreddit 13%, unknown 13%'
+    )
+  })
+
   it('explains when the job has not written a record yet', async () => {
     expect(await readBaselineReadout(NOW)).toBe(
       'No baseline records yet. The nightly job runs at 00:30 UTC.'
@@ -493,7 +505,7 @@ describe('readSlotShopReadout', () => {
     // The post cursor is 2026-10-14; its 8 weeks hold t3_m1 (Morning) and t3_e1 (Evening).
     // App openers on the newest 30 recorded days (2026-09-22..2026-10-21): 24, so 0.8 a day.
     expect(await readSlotShopReadout(NOW)).toBe(
-      'Median solvers/post to 2026-10-14: Morning too few posts (1), Evening too few posts (1) · Openers/day: shop 0, app 0.8 (30 days)'
+      'Median solvers/post to 2026-10-14: Morning too few posts (1), Evening too few posts (1) · Openers/day: shop 0, app 0.8 (30 days) · Opens by surface: none recorded yet'
     )
     expect(fakeRedis.hSet).not.toHaveBeenCalled()
     expect(fakeRedis.expire).not.toHaveBeenCalled()
@@ -508,7 +520,7 @@ describe('readSlotShopReadout', () => {
     await recordDailyPosts('Evening', ['2026-10-15'], 900)
 
     expect(await readSlotShopReadout(NOW)).toBe(
-      'Median solvers/post to 2026-10-14: Morning 6 (14 posts), Evening 4 (14 posts) · Openers/day: no daily records yet'
+      'Median solvers/post to 2026-10-14: Morning 6 (14 posts), Evening 4 (14 posts) · Openers/day: no daily records yet · Opens by surface: none recorded yet'
     )
   })
 

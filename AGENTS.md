@@ -205,6 +205,7 @@ Refer to "devvit app" (`/src/devvit`) and "client" (`/src/client`).
 - `devvit.json` uses 5 of the 10 recurring scheduler tasks Devvit allows per install. Check the count before adding one.
 - `baseline-nightly` (00:30 UTC) calls `/internal/schedule/baseline`. The Redis reads and writes live in `src/server/core/baseline.ts` and the math in `src/shared/baseline.ts`. It saves `metrics:daily:{date}`, `metrics:cohort:{date}` and `metrics:cohort-week:{week}` from the 60-day `daily:{date}:unique:{event}` hashes, the weekly boards and the per-post boards. Writes are skip-if-present, so a failed run resumes the next night.
 - `metrics:*` keys hold aggregates only: never write a user ID into them and never give them a TTL.
+- `/api/events` counts each `app_open` under the surface in Devvit's `devvit-client-navigation-entrypoint` header (`daily:{date}:entrypoint:app_open`, counts only, 60-day TTL, capped at 20 surfaces plus `other`). "Show Post Slot and Shop Numbers" shows the last 7 complete days.
 - Moderators read the latest WRS, the week's new users and day-1 retention from the subreddit menu item "Show Baseline Metrics".
 
 ---
