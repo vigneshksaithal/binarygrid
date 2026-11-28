@@ -254,6 +254,120 @@ describe('daily post tasks', () => {
   })
 })
 
+const CATCH_UP_KEY = `puzzle:daily-post:${DAY_ONE}:catch-up`
+const DAY_ONE_EVENING_RETRY = minutesAfter(DAY_ONE_EVENING, 15)
+
+describe('twice-daily posts', () => {
+  it('posts #N in the morning and an evening catch-up for the same #N', async () => {
+    useSlot('twice')
+
+    const morning = await runTask(MORNING_TASK, DAY_ONE_MORNING)
+    const evening = await runTask(EVENING_TASK, DAY_ONE_EVENING)
+    const nextMorning = await runTask(MORNING_TASK, DAY_TWO_MORNING)
+
+    expect(morning.body).toEqual(posted('t3_post_1'))
+    expect(evening.body).toEqual(posted('t3_post_2'))
+    expect(nextMorning.body).toEqual(posted('t3_post_3'))
+    expect(postedTitles()).toEqual([
+      'Binary Grid #1',
+      'Binary Grid #1 · Evening catch-up',
+      'Binary Grid #2',
+    ])
+    expect(await readPostStamp('t3_post_2')).toEqual({ number: 1, createdAt: DAY_ONE_EVENING })
+    await expectEveryTierStored('t3_post_2', DAY_ONE)
+  })
+
+  it('keeps the morning post as the date\'s scheduled post and #N\'s indexed post', async () => {
+    useSlot('twice')
+    await runTask(MORNING_TASK, DAY_ONE_MORNING)
+    await runTask(EVENING_TASK, DAY_ONE_EVENING)
+
+    expect(await fake.redis.get(`puzzle:daily-post:${DAY_ONE}`)).toBe('t3_post_1')
+    expect(await fake.redis.get(CATCH_UP_KEY)).toBe('t3_post_2')
+    expect(await fake.redis.get('puzzle:post:1')).toBe('t3_post_1')
+  })
+
+  it('posts one catch-up when the evening task is delivered again', async () => {
+    useSlot('twice')
+    await runTask(MORNING_TASK, DAY_ONE_MORNING)
+    await runTask(EVENING_TASK, DAY_ONE_EVENING)
+
+    const repeat = await runTask(EVENING_TASK, DAY_ONE_EVENING)
+
+    expect(repeat.body).toEqual({ status: 'skipped', reason: 'already_posted' })
+    expect(postCount).toBe(2)
+  })
+
+  it('adds the catch-up on the day the setting moves to twice daily', async () => {
+    await runTask(MORNING_TASK, DAY_ONE_MORNING)
+    useSlot('twice')
+
+    const evening = await runTask(EVENING_TASK, DAY_ONE_EVENING)
+
+    expect(evening.body).toEqual(posted('t3_post_2'))
+    expect(postedTitles()).toEqual(['Binary Grid #1', 'Binary Grid #1 · Evening catch-up'])
+  })
+
+  it('stops the catch-up once the setting moves back to morning', async () => {
+    useSlot('twice')
+    await runTask(MORNING_TASK, DAY_ONE_MORNING)
+    useSlot('morning')
+
+    const evening = await runTask(EVENING_TASK, DAY_ONE_EVENING)
+
+    expect(evening.body).toEqual({ status: 'skipped', reason: 'other_slot' })
+    expect(postCount).toBe(1)
+  })
+
+  it('retries a failed catch-up once, under its own claim', async () => {
+    useSlot('twice')
+    await runTask(MORNING_TASK, DAY_ONE_MORNING)
+    fake.reddit.submitCustomPost.mockRejectedValueOnce(new Error('Reddit is down'))
+    await runTask(EVENING_TASK, DAY_ONE_EVENING)
+
+    expect(scheduledJobs()).toEqual([
+      {
+        name: 'daily-post-retry',
+        runAt: DAY_ONE_EVENING_RETRY,
+        data: { date: DAY_ONE, slot: 'evening', attempt: 1, catchUp: true },
+      },
+    ])
+
+    const retried = await runLastScheduledRetry()
+    const again = await runLastScheduledRetry()
+
+    expect(retried.body).toEqual(posted('t3_post_2'))
+    expect(again.body).toEqual(completed('t3_post_2'))
+    expect(postedTitles().at(-1)).toBe('Binary Grid #1 · Evening catch-up')
+    expect(postCount).toBe(2)
+  })
+
+  it('drops a failed catch-up\'s retry once the setting leaves twice daily', async () => {
+    useSlot('twice')
+    await runTask(MORNING_TASK, DAY_ONE_MORNING)
+    fake.reddit.submitCustomPost.mockRejectedValueOnce(new Error('Reddit is down'))
+    await runTask(EVENING_TASK, DAY_ONE_EVENING)
+    useSlot('evening')
+
+    const retried = await runLastScheduledRetry()
+
+    expect(retried.body).toEqual({ status: 'skipped', reason: 'other_slot' })
+    expect(postCount).toBe(1)
+  })
+
+  it('retries a failed morning post as the date\'s first post, not a catch-up', async () => {
+    useSlot('twice')
+    fake.reddit.submitCustomPost.mockRejectedValueOnce(new Error('Reddit is down'))
+    await runTask(MORNING_TASK, DAY_ONE_MORNING)
+
+    const retried = await runLastScheduledRetry()
+
+    expect(retried.body).toEqual(posted('t3_post_1'))
+    expect(postedTitles().at(-1)).toBe('Binary Grid #1')
+    expect(await fake.redis.get(`puzzle:daily-post:${DAY_ONE}`)).toBe('t3_post_1')
+  })
+})
+
 describe("the next date's puzzles", () => {
   it("are stored after posting, and the next date's post serves them", async () => {
     await runTask(MORNING_TASK, DAY_ONE_MORNING)
@@ -478,6 +592,7 @@ describe('daily post retry', () => {
       'a post ID with a key separator',
       { date: DAY_ONE, slot: 'morning', attempt: 1, post: { id: 't3_a:b', createdAt: DAY_ONE_MORNING.toISOString() } },
     ],
+    ['a catch-up flag that is not true', { date: DAY_ONE, slot: 'evening', attempt: 1, catchUp: 'yes' }],
     [
       'a post with no creation time',
       { date: DAY_ONE, slot: 'morning', attempt: 1, post: { id: 't3_post_1' } },

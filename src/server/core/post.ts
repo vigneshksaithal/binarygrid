@@ -38,6 +38,12 @@ export const ensureScoreThread = async (postId: string): Promise<string | null> 
 
 const dailyPostTitle = (number: number): string => `Binary Grid #${number}`
 
+// The twice-daily schedule's second post. routes/puzzle.ts reads #N from either title.
+const catchUpPostTitle = (number: number): string => `${dailyPostTitle(number)} · Evening catch-up`
+
+/** A date's first post, or its twice-daily evening catch-up. */
+export type PostKind = 'daily' | 'catch-up'
+
 /** Runs as soon as Reddit accepts a new post, before anything is stored for it. */
 type OnPostSubmitted = (postId: string) => Promise<void>
 
@@ -88,7 +94,8 @@ const setUpPost = async (
 export const createPostForDate = async (
   date: string,
   now: Date,
-  onSubmitted: OnPostSubmitted = ignoreSubmittedPost
+  onSubmitted: OnPostSubmitted = ignoreSubmittedPost,
+  kind: PostKind = 'daily'
 ) => {
   const { subredditName } = context
   if (!subredditName) {
@@ -101,7 +108,7 @@ export const createPostForDate = async (
   await preparePublishedDate(date, number)
   const post = await reddit.submitCustomPost({
     subredditName,
-    title: dailyPostTitle(number),
+    title: kind === 'catch-up' ? catchUpPostTitle(number) : dailyPostTitle(number),
     entry: 'default'
   })
   await onSubmitted(post.id)

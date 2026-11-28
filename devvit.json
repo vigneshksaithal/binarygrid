@@ -78,7 +78,7 @@
       "dailyPostSlot": {
         "type": "select",
         "label": "Daily puzzle post time",
-        "helpText": "When the daily puzzle posts. A change applies from the next scheduled post, and a day never gets a second scheduled post.",
+        "helpText": "When the daily puzzle posts. Twice daily posts #N at 08:00 UTC and an \"Evening catch-up\" of the same #N at 20:00 UTC. A change applies from the next scheduled post, and a day never gets a second post from the same slot.",
         "options": [
           {
             "label": "Morning (08:00 UTC)",
@@ -87,6 +87,10 @@
           {
             "label": "Evening (20:00 UTC)",
             "value": "evening"
+          },
+          {
+            "label": "Twice daily (08:00 and 20:00 UTC)",
+            "value": "twice"
           }
         ],
         "defaultValue": "morning"

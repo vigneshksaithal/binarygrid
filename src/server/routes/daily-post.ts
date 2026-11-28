@@ -27,7 +27,7 @@ const respond = (c: Context, result: ScheduledPostResult) => {
 }
 
 // Scheduler tasks `daily-post-morning` and `daily-post-evening` (devvit.json).
-// A run posts only when dailyPostSlot names its slot.
+// A run posts only when the dailyPostSlot schedule gives its slot a post.
 const runDailyTask = (slot: DailyPostSlot) => async (c: Context) =>
   respond(c, await createScheduledPost(slot))
 
