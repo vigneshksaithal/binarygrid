@@ -19,14 +19,14 @@
     "local": "vite dev --port 7474"
   },
   "dependencies": {
-    "@devvit/start": "0.15.2",
-    "@devvit/test": "0.15.2",
-    "@devvit/web": "0.15.2",
+    "@devvit/start": "0.15.6",
+    "@devvit/test": "0.15.6",
+    "@devvit/web": "0.15.6",
     "@hono/node-server": "^2.1.6",
     "@lucide/svelte": "^1.70.0",
     "@tailwindcss/vite": "^4.3.5",
     "canvas-confetti": "^1.9.4",
-    "devvit": "0.15.2",
+    "devvit": "0.15.6",
     "hono": "^4.13.17",
     "tailwindcss": "^4.3.5"
   },
