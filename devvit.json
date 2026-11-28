@@ -6,7 +6,6 @@
     "entrypoints": {
       "default": {
         "entry": "index.html",
-        "inline": true,
         "height": "tall"
       }
     }

@@ -12,7 +12,7 @@ Binary Grid is a daily 6×6 logic puzzle game. Players fill a grid with 0s and 1
 
 ### Frontend
 
-- Devvit (v0.15.0) — Reddit App Platform; keep `devvit`, `@devvit/start`, `@devvit/web`, and `@devvit/test` pinned to the same release
+- Devvit (v0.15.6) — Reddit App Platform; keep `devvit`, `@devvit/start`, `@devvit/web`, and `@devvit/test` pinned to the same release
 - Svelte (v5, runes) — UI framework
 - TypeScript (v7) — Project compiler via the `@typescript/native` npm alias; TypeScript v6 is retained for Svelte tooling compatibility
 - Tailwind CSS (v4) — CSS framework

@@ -15,7 +15,7 @@ Svelte's checker. The type-check script selects TypeScript 7 explicitly to
 avoid the two versions' overlapping executable names.
 
 Keep all four direct Devvit packages pinned to the same version (currently
-0.15.0). See the [Devvit changelog](https://developers.reddit.com/docs/changelog)
+0.15.6). See the [Devvit changelog](https://developers.reddit.com/docs/changelog)
 and [0.15.0 release announcement](https://www.reddit.com/r/Devvit/comments/1xau8ru/release_0150_api_updates_expanded_mode/)
 when upgrading.
 
