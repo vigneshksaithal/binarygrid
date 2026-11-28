@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createEmptyGrid } from '../../shared/utils/grid'
 import { PUZZLE_LOAD_TIMEOUT_MS } from '../services/puzzle-api'
 import { cycleCell, game, loadPuzzle, retryPuzzleLoad } from './game'
-import { challengeSharing, firstScreenSwitch } from './ui'
+import { firstScreenSwitch } from './ui'
 
 type FetchReply = { ok: boolean; status: number; json: () => Promise<unknown> }
 
@@ -130,17 +130,16 @@ describe('overlapping puzzle loads', () => {
     const { first, second } = stubOverlappingLoads()
     const older = loadPuzzle('easy')
     const newer = loadPuzzle('hard')
-    second.resolve(reply(HTTP_OK, { puzzle: HARD_PUZZLE, firstScreen: true, challengeSharing: true }))
+    second.resolve(reply(HTTP_OK, { puzzle: HARD_PUZZLE, firstScreen: true }))
     await newer
     cycleCell(0, 0)
 
-    first.resolve(reply(HTTP_OK, { puzzle: EASY_PUZZLE, firstScreen: false, challengeSharing: false }))
+    first.resolve(reply(HTTP_OK, { puzzle: EASY_PUZZLE, firstScreen: false }))
     await older
 
     expect(get(game)).toMatchObject({ status: 'in_progress', difficulty: 'hard', puzzleId: HARD_PUZZLE.id })
     expect(get(game).grid[0]?.[0]).toBe(0)
     expect(get(firstScreenSwitch)).toBe('on')
-    expect(get(challengeSharing)).toBe(true)
   })
 
   it('ignores an older failure after a newer puzzle loads', async () => {
