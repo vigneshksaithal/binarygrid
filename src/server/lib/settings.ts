@@ -10,11 +10,15 @@ import {
 // the defaults the app uses when a moderator hasn't chosen. Add settings only for
 // rule and first-screen changes. Each read asks Devvit, so a moderator's change
 // applies from the next request or scheduled run, with no deploy.
+// The two daily tasks' slots, and the schedules a moderator can choose from them:
+// one slot, or both (the morning post plus an evening catch-up for the same #N).
 export const DAILY_POST_SLOTS = ['morning', 'evening'] as const
 export type DailyPostSlot = (typeof DAILY_POST_SLOTS)[number]
+export const DAILY_POST_SCHEDULES = [...DAILY_POST_SLOTS, 'twice'] as const
+export type DailyPostSchedule = (typeof DAILY_POST_SCHEDULES)[number]
 export type AppSettings = {
-  /** Which daily task posts the puzzle: morning (08:00 UTC) or evening (20:00 UTC). */
-  dailyPostSlot: DailyPostSlot
+  /** Which daily tasks post: morning (08:00 UTC), evening (20:00 UTC), or twice (both). */
+  dailyPostSlot: DailyPostSchedule
   /** The first screen: title, rules line and legend above the grid, and Easy for new players. */
   firstScreen: boolean
   /** The streak every streak surface shows: counted by puzzle, or by calendar day as before. */
@@ -53,7 +57,7 @@ const pickNumberInRange = (
     ? value
     : fallback
 export const parseSettings = (values: Readonly<Record<string, SettingValue>>): AppSettings => ({
-  dailyPostSlot: pickOption(DAILY_POST_SLOTS, values.dailyPostSlot, DEFAULT_SETTINGS.dailyPostSlot),
+  dailyPostSlot: pickOption(DAILY_POST_SCHEDULES, values.dailyPostSlot, DEFAULT_SETTINGS.dailyPostSlot),
   firstScreen: pickSwitch(values.firstScreen, DEFAULT_SETTINGS.firstScreen),
   streakRule: pickOption(STREAK_RULES, values.streakRule, DEFAULT_SETTINGS.streakRule),
   streakWindowHours: pickNumberInRange(

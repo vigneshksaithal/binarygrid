@@ -2,6 +2,23 @@
 
 ## 2026-11-28
 
+### Add a twice-daily post schedule
+
+- "Daily puzzle post time" gains a third option, **Twice daily (08:00 and
+  20:00 UTC)**. The morning task posts `Binary Grid #N` as before; the evening
+  task posts `Binary Grid #N · Evening catch-up` for the same #N and puzzles,
+  the second daily trigger that held engagement flat during the
+  October 29–November 11 trial. Morning and evening keep working as before.
+- The catch-up has its own record, `puzzle:daily-post:{date}:catch-up`, so each
+  slot posts a date at most once and a repeated task delivery posts nothing. The
+  morning post stays the date's scheduled post and #N's indexed post, so streak
+  links still open it.
+- A failed catch-up schedules its own retries (`catchUp: true` in the retry
+  data). They finish a half-done catch-up, or post it once while the schedule is
+  still twice daily, and never adopt the morning or a moderator post instead.
+- Switching to twice daily after the morning post adds that day's catch-up;
+  switching back stops it from the next evening run. No scheduler task is added.
+
 ### Count app opens by Reddit entry surface
 
 - `/api/events` now counts each `app_open` under the surface Reddit reports in

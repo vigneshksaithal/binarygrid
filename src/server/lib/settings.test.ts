@@ -7,7 +7,7 @@ vi.mock('@devvit/web/server', () => fake)
 
 import devvitConfig from '../../../devvit.json'
 import { STREAK_RULES } from '../../shared/streak'
-import { DAILY_POST_SLOTS, DEFAULT_SETTINGS, parseSettings, readSettings } from './settings'
+import { DAILY_POST_SCHEDULES, DEFAULT_SETTINGS, parseSettings, readSettings } from './settings'
 
 beforeEach(() => {
   vi.resetAllMocks()
@@ -29,6 +29,10 @@ describe('parseSettings', () => {
       dailyPostSlot: 'evening',
     })
     expect(parseSettings({ dailyPostSlot: ['morning'] })).toEqual(DEFAULT_SETTINGS)
+    expect(parseSettings({ dailyPostSlot: ['twice'] })).toEqual({
+      ...DEFAULT_SETTINGS,
+      dailyPostSlot: 'twice',
+    })
     expect(parseSettings({ streakRule: ['calendar'] })).toEqual({
       ...DEFAULT_SETTINGS,
       streakRule: 'calendar',
@@ -119,7 +123,7 @@ describe('devvit.json subreddit settings', () => {
     const setting = devvitConfig.settings.subreddit.dailyPostSlot
 
     expect(setting.type).toBe('select')
-    expect(setting.options.map((option) => option.value)).toEqual([...DAILY_POST_SLOTS])
+    expect(setting.options.map((option) => option.value)).toEqual([...DAILY_POST_SCHEDULES])
     expect(setting.defaultValue).toBe(DEFAULT_SETTINGS.dailyPostSlot)
   })
 
