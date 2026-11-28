@@ -56,6 +56,50 @@ describe('growth routes', () => {
     expect(await redis.get('viral:user-index:counter')).toBeUndefined()
   })
 
+  it('counts an app open under the surface Reddit names in its header', async () => {
+    const today = new Date().toISOString().slice(0, 10)
+    await requestJson('/api/events', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'devvit-client-navigation-entrypoint': 'Feed',
+      },
+      body: JSON.stringify({ eventName: 'app_open' }),
+    })
+    await postJson('/api/events', { eventName: 'app_open' })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(await redis.hGetAll(`daily:${today}:entrypoint:app_open`)).toEqual({
+      feed: '1',
+      unknown: '1',
+    })
+  })
+
+  it('counts no surface for events other than app_open', async () => {
+    const today = new Date().toISOString().slice(0, 10)
+    await requestJson('/api/events', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'devvit-client-navigation-entrypoint': 'feed',
+      },
+      body: JSON.stringify({ eventName: 'puzzle_start' }),
+    })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(await redis.hGetAll(`daily:${today}:entrypoint:app_open`)).toEqual({})
+  })
+
+  it('still records an app open when counting its surface fails', async () => {
+    vi.mocked(redis.hGetAll).mockRejectedValueOnce(new Error('redis down'))
+
+    const response = await postJson('/api/events', { eventName: 'app_open' })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ ok: true })
+  })
+
   it('rejects unknown analytics events', async () => {
     const response = await requestJson('/api/events', {
       method: 'POST',

@@ -1,5 +1,45 @@
 # Changelog
 
+## 2026-11-28
+
+### Count app opens by Reddit entry surface
+
+- `/api/events` now counts each `app_open` under the surface Reddit reports in
+  the `devvit-client-navigation-entrypoint` header, which Devvit 0.15.6's webview
+  script adds to same-origin requests. Counts go to
+  `daily:{date}:entrypoint:app_open` (no user IDs, 60-day TTL). Logged-out opens
+  are counted too.
+- Surface names are lowercased and limited to `[a-z0-9_-]{1,40}`. A missing header
+  counts as `unknown`, a malformed one as `other`, and once a day holds 20
+  surfaces new ones count as `other`. Counting runs in the background and never
+  fails the event request.
+- "Show Post Slot and Shop Numbers" adds one line: opens by surface over the 7
+  complete UTC days before today, top five plus `other`.
+- **Unverified on Reddit:** this container cannot playtest, so it is not yet
+  confirmed that the header reaches the app server or which values Reddit
+  sends. Check the readout after a playtest before relying on it.
+
+### Update Devvit to 0.15.6
+
+- Updated `devvit`, `@devvit/start`, `@devvit/test` and `@devvit/web` from
+  0.15.2 to 0.15.6 and regenerated `bun.lock`. 0.15.6 makes the client
+  `Context.subredditName` optional and drops `Context.postId`; the client
+  already reads both safely.
+- Removed the post entrypoint's `inline` field, which the 0.15.6 config schema
+  marks deprecated with no effect.
+
+### Fix the overlapping-load test
+
+- Removed the `challengeSharing` assertions from `game.load.test.ts`: the `ui`
+  store no longer has that switch. The test still checks that a late older load
+  keeps the newer puzzle, moves and first-screen switch.
+
+### Deployment caution
+
+- `main` does not contain the evening catch-up trial or "Show Recovery
+  Metrics" that production 0.12.13 runs. Deploying from `main` would remove
+  them. Merge the 0.12.13 source before deploying these changes.
+
 ## 2026-11-09
 
 ### Update dependencies

@@ -1,11 +1,13 @@
 import { context } from '@devvit/web/server'
 import { Hono } from 'hono'
+import { ENTRYPOINT_HEADER } from '../../shared/entrypoint'
 import {
   getDailyProgress,
   getPlayerContext,
   isGrowthEventName,
   recordGrowthEvent,
 } from '../lib/growth'
+import { recordAppOpenEntrypoint } from '../lib/entrypoint'
 import { trackFunnelEvent, trackShare } from '../lib/viral-analytics'
 import { HTTP_BAD_REQUEST, HTTP_OK, todayISO } from './utils'
 
@@ -35,6 +37,10 @@ app.post('/api/events', async (c) => {
 
     const { userId } = context
     const date = todayISO()
+
+    if (body.eventName === 'app_open') {
+      fireAndForget(recordAppOpenEntrypoint(c.req.header(ENTRYPOINT_HEADER), date))
+    }
 
     if (body.eventName === 'app_open' && userId) {
       fireAndForget(trackFunnelEvent('open', date))
