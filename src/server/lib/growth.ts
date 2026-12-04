@@ -29,6 +29,8 @@ export const GROWTH_EVENT_NAMES = [
   'shop_open',
   'share_preview',
   'share_success',
+  'share_sheet',
+  'share_open',
   'join_click',
   'join_success',
   'mission_claim',
