@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-04
+
+### Add a daily results comment
+
+- When a date's morning post goes up (scheduled run or its retry), the app
+  comments on it with the previous date's three fastest solvers, tagged with
+  `u/`, and how many players solved. Tags notify those players on Reddit and
+  send them to today's puzzle; the comment adds activity to the new post.
+- Tags exactly three players: Reddit sends no mention notifications for a
+  comment that tags more than three. Hard is shown first, then Medium, then
+  Easy when the harder board is empty. The previous date's evening catch-up
+  board is merged in, keeping each player's faster time.
+- Once per date (`results-comment:{date}`). A failure never fails the post; a
+  comment Reddit never got releases the date for the post's retry. The comment
+  is distinguished, not stickied, so the score thread keeps the sticky.
+- **Unverified on Reddit:** not playtested from this container.
+
 ## 2026-11-28
 
 ### Add a twice-daily post schedule

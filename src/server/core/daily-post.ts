@@ -9,6 +9,7 @@ import {
 } from '../lib/settings'
 import { completePost, createPostForDate, type PostKind, preparePuzzleSet } from './post'
 import { getOrCreateDateNumber, readIndexedPost } from './puzzle-number'
+import { postResultsComment } from './results-comment'
 
 // Both daily tasks stay scheduled (devvit.json: 08:00 and 20:00 UTC), and the
 // dailyPostSlot setting picks the one that posts (ENGAGEMENT_TASKS.md task 5).
@@ -96,15 +97,17 @@ const prepareNextDate = async (date: string): Promise<NextDatePuzzles> => {
   }
 }
 
+// A date's morning post (never its catch-up) carries the previous date's
+// results comment. It is best effort: a failure never fails the post.
 const dateHasPost = async (
   status: 'posted' | 'completed',
   postId: string,
-  date: string
-): Promise<ScheduledPostResult> => ({
-  status,
-  postId,
-  nextDatePuzzles: await prepareNextDate(date),
-})
+  date: string,
+  kind: PostKind
+): Promise<ScheduledPostResult> => {
+  if (kind === 'daily') await postResultsComment(date, postId)
+  return { status, postId, nextDatePuzzles: await prepareNextDate(date) }
+}
 
 // Reports a failed run and schedules the next retry, unless this was the last.
 const failAndRetry = async (
@@ -149,7 +152,7 @@ const postClaimedDate = async (next: DailyPostRetry, now: Date): Promise<Schedul
     const post = { id: submitted.postId, createdAt: now.toISOString() }
     return failAndRetry({ ...next, post }, error, now)
   }
-  return dateHasPost('posted', postId, next.date)
+  return dateHasPost('posted', postId, next.date, kind)
 }
 
 /**
@@ -186,7 +189,7 @@ const finishDatePost = async (
   now: Date
 ): Promise<ScheduledPostResult> => {
   await completePost(postId, retry.date, createdAtOf(retry, postId, now))
-  return dateHasPost('completed', postId, retry.date)
+  return dateHasPost('completed', postId, retry.date, retryKind(retry))
 }
 
 /**
