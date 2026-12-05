@@ -7,6 +7,7 @@ import { getUTCWeekId } from '../../shared/growth'
 import { recordHourlySolve } from '../core/baseline'
 import { readPostPuzzle } from '../core/post-puzzle'
 import { readStreakSettings, recordPuzzleSolve } from '../core/puzzle-streak'
+import { syncStreakFlair } from '../core/streak-flair'
 import {
   getPlayerContext,
   normalizeAndLabelSolve,
@@ -306,6 +307,9 @@ app.post('/api/submit', async (c) => {
       streak:
         streakSettings?.streakRule === 'puzzle' && puzzleStreak ? puzzleStreak : calendarStreak
     }
+    // Awaited because Devvit may stop work left running after the response. It
+    // calls Reddit at most once a day per player, and never fails the solve.
+    await syncStreakFlair(userId, username, response.streak.currentStreak).catch(() => {})
     await saveSubmitResponse(attempt, response)
     return c.json(response)
   } catch (error) {

@@ -17,6 +17,7 @@
 	import Timer from "./components/Timer.svelte";
 	import { game, loadPuzzle, undo, useHint } from "./stores/game";
 	import { loadDailyProgress, trackGrowthEvent } from "./stores/growth";
+	import { openedFromSharedResult } from "./services/share-sheet";
 	import { canUseHint, cooldownProgress } from "./stores/hint";
 	import { loadPuzzleNumber } from "./stores/puzzle-number"
 	import { fetchStreak } from "./stores/streak";
@@ -47,6 +48,7 @@
 	fetchStreak();
 	loadDailyProgress();
 	trackGrowthEvent("app_open");
+	if (openedFromSharedResult()) trackGrowthEvent("share_open");
 
 	let menuOpen = $state(false);
 

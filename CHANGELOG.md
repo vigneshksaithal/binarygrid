@@ -2,6 +2,28 @@
 
 ## 2026-12-04
 
+### Share a result outside Reddit
+
+- The result screen adds **Share result**, which opens Reddit's native share
+  sheet (a clipboard copy on desktop) with `Binary Grid #N 🧩 ⏱️ time | 🎯 tier`,
+  the streak from 2 days, and "Can you beat my time?". Unlike the score
+  comment, it reaches people outside the subreddit.
+- The shared link carries `result` as its share data. An app open from it
+  counts as the new `share_open` event, and a press counts as `share_sheet`,
+  so shares can be compared with the opens they bring.
+
+### Show the streak as user flair
+
+- A solve sets the player's subreddit flair to `🔥 N-day streak` once the shown
+  streak reaches 2. It only replaces an empty flair or one it wrote earlier, so
+  flair a player or moderator chose is never touched.
+- The last flair written is kept at `user:{userId}:flair:streak`, so a repeat
+  solve with the same streak makes no Reddit call. Any flair error is ignored
+  and never fails the solve.
+- **Unverified on Reddit:** this needs the app account to hold flair
+  permission in the subreddit. Check that a 2-day streak player gets the flair
+  after a playtest.
+
 ### Add a daily results comment
 
 - When a date's morning post goes up (scheduled run or its retry), the app

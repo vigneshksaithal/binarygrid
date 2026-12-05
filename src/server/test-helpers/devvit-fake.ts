@@ -18,6 +18,8 @@ type ZRangeOptions = { by?: 'rank' | 'score'; reverse?: boolean }
 type SetOptions = { nx?: boolean; expiration?: Date }
 type CustomPostOptions = { subredditName: string; title: string; entry?: string }
 type SettingValue = string | number | boolean | string[] | undefined
+type FakeUserFlair = { flairText?: string | undefined; flairCssClass?: string | undefined }
+type FakeUser = { getUserFlairBySubreddit: (subreddit: string) => Promise<FakeUserFlair | undefined> }
 type ScheduledJob = { name: string; runAt: Date; data?: unknown }
 type FakeContext = {
   postId: string | undefined
@@ -198,6 +200,15 @@ const createRedditFake = () => ({
   // Nobody moderates the fake subreddit until a test lists moderators.
   getModerators: vi.fn((_options: { subredditName: string; username?: string }) =>
     fakeListing<unknown>([])
+  ),
+  // Every player exists and has no flair until a test stubs `getUserByUsername`.
+  getUserByUsername: vi.fn((_username: string) =>
+    Promise.resolve<FakeUser | undefined>({
+      getUserFlairBySubreddit: () => Promise.resolve<FakeUserFlair | undefined>(undefined),
+    })
+  ),
+  setUserFlair: vi.fn((_options: { subredditName: string; username: string; text: string }) =>
+    Promise.resolve()
   ),
 })
 

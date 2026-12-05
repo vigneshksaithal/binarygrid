@@ -11,6 +11,7 @@
 	import { closeSuccessModal, hasJoinedSubreddit, setHasJoinedSubreddit } from '../stores/ui'
 	import Button from './Button.svelte'
 	import ScoreCommentPreview from './ScoreCommentPreview.svelte'
+	import { shareResult } from '../services/share-sheet'
 
 	type Props = {
 		dayNumber: number | null
@@ -77,6 +78,18 @@
 		isPreviewOpen = false
 	}
 
+	// Share outside Reddit: the native share sheet, or a clipboard copy on desktop
+	const shareOutside = async () => {
+		if (dayNumber === null) return
+		trackGrowthEvent('share_sheet')
+		await shareResult({
+			dayNumber,
+			completionTime: $elapsedSeconds,
+			difficulty: $game.difficulty,
+			streak,
+		})
+	}
+
 	// Hand focus back to the buttons the preview replaced
 	const restoreFocus: Attachment<HTMLElement> = (element) => {
 		if (!shouldRestoreFocus) return
@@ -110,6 +123,10 @@
 				disabled={$shareState.shareSuccess === true || dayNumber === null}
 			>
 				{$shareState.shareSuccess === true ? '✓ Comment posted' : 'Comment my score'}
+			</Button>
+
+			<Button class="w-full" variant="secondary" onClick={shareOutside} disabled={dayNumber === null}>
+				Share result
 			</Button>
 
 			<Button class="w-full" variant="secondary" onClick={playAnotherDifficulty}>
